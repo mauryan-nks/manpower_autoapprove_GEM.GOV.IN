@@ -59,6 +59,21 @@ app.get("/", (req, res) => {
         </div>
 
         <div>
+            <label class="block font-semibold text-gray-700 mb-2">Action Type</label>
+            <select name="action_type" id="actionType" required
+            class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-red-500 outline-none">
+                <option value="qualify">Qualify</option>
+                <option value="reject">Reject</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block font-semibold text-gray-700 mb-2">Message</label>
+            <textarea name="rejection_message" rows="4" required
+            class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-red-500 outline-none" placeholder="Enter message"></textarea>
+        </div>
+
+        <div>
             <label class="block font-semibold text-gray-700 mb-2">CI Session</label>
             <textarea name="ci_session" rows="3" required
             class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-red-500 outline-none"></textarea>
@@ -93,7 +108,9 @@ app.post("/send", upload.single("csvfile"), async (req, res) => {
             csrf_bd_gem_nk,
             bid_id,
             leftseller,
-            ci_session
+            ci_session,
+            action_type,
+            rejection_message
         } = req.body;
 
         let bidIds = [];
@@ -115,16 +132,29 @@ app.post("/send", upload.single("csvfile"), async (req, res) => {
         for (const bid_process_id of bidIds) {
 
             try {
-                const postData = new URLSearchParams({
-                    bid_id: bid_id,
-                    bid_process_id: bid_process_id,
-                    leftseller: leftseller,
-                    status_val: "2",
-                    comment_textarea: "ok",
-                    reason: "",
-                    IM_seller_status: "",
-                    csrf_bd_gem_nk: csrf_bd_gem_nk
-                });
+                let postData;
+                
+                if (action_type === "reject") {
+                    postData = new URLSearchParams({
+                        bid_id: bid_id,
+                        bid_process_id: bid_process_id,
+                        status_val: "1",
+                        comment_textarea: rejection_message,
+                        compare_verify: "0",
+                        csrf_bd_gem_nk: csrf_bd_gem_nk
+                    });
+                } else {
+                    postData = new URLSearchParams({
+                        bid_id: bid_id,
+                        bid_process_id: bid_process_id,
+                        leftseller: leftseller,
+                        status_val: "2",
+                        comment_textarea: rejection_message,
+                        reason: "",
+                        IM_seller_status: "",
+                        csrf_bd_gem_nk: csrf_bd_gem_nk
+                    });
+                }
 
                 const response = await axios.post(
                     "https://bidplus.gem.gov.in/bidding/buyer/updatetechnicalqualifi/",
