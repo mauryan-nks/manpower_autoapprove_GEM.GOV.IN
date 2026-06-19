@@ -141,6 +141,7 @@ app.post("/send", upload.single("csvfile"), async (req, res) => {
                         status_val: "1",
                         comment_textarea: rejection_message,
                         compare_verify: "0",
+                        reason: "Other - details indicated in the comment",
                         csrf_bd_gem_nk: csrf_bd_gem_nk
                     });
                 } else {
